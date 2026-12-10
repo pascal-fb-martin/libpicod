@@ -204,6 +204,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <errno.h>
 #include <unistd.h>
 #include <dirent.h>
 #include <ctype.h>
@@ -338,6 +339,12 @@ static void picod_tap_report (const char *action, const char *device,
     if (PicodUserTap) PicodUserTap (action, device, data, length);
 }
 
+static void picod_tap_error (const char *action, const char *device) {
+
+     const char *error = strerror (errno);
+     picod_tap_report (action, device, (const uint8_t *)error, 0);
+}
+
 static void picod_drain (struct PicodDeviceLink *link) {
     int i;
     for (i = 0; i < 0xf0; ++i) {
@@ -432,6 +439,7 @@ static void picod_open (struct PicodDeviceLink *link) {
     return;
 
 abort:
+    picod_tap_error ("Abort", link->tty);
     close (link->fd);
     link->fd = -1;
 }
@@ -642,6 +650,7 @@ const char *picod_submit (int index) {
     int sent = write (link->fd, data, length);
     if (sent < 0) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) return 0; // Send later
+        picod_tap_error ("Write Error", link->tty);
         picod_close (link);
         return "write error";
     }
@@ -724,6 +733,8 @@ static int picod_read_input (struct PicodDeviceLink *link) {
 
     count = read (link->fd, data, count);
     if (count <= 0) {
+
+        picod_tap_error ("Read Error", link->tty);
         picod_close (link);
         return 0;
     }

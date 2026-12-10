@@ -101,7 +101,11 @@ void picod_spy (PicodTap *tap);
 
 Install a tap to listen to packets sent and received, device discovered or removed, CRC errors, etc. This is a debug feature.
 
-The tap function may be called with data null and length 0.
+The tap function may be called with several data profiles:
+
+ * data is null: no data to report.
+ * data is not null and length <= 0: the data is a null-terminated ASCII string.
+ * data is not null and length > 0: the data is binary.
 
 ```
 void picod_count (void);

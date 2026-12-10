@@ -154,8 +154,14 @@ static void tap (const char *action, const char *device,
     int prompt = (ShowPrompt && (WaitResponse < 0));
 
     printf ("%s%s: %s", prompt?"\n":"", device, action);
-    while (length-- > 0) {
-        printf (" %02x", *data++);
+    if (data) {
+        if (length <= 0) {
+            printf (" %s", (const char *)data);
+        } else {
+            while (length-- > 0) {
+                printf (" %02x", *data++);
+            }
+        }
     }
     if (prompt) {
         printf ("\n%s", PicodPromptText);
